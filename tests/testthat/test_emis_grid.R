@@ -1,90 +1,116 @@
 
 test_that("emis_grid", {
-  spo <- gtfs2gps::read_gtfs(system.file("extdata/saopaulo.zip", package = "gtfs2gps")) %>%
-    gtfs2gps::filter_by_shape_id(c("51982", "50784"))
-  spo_gps <- gtfs2gps::gtfs2gps(spo)
   
-  spo_gpslines <- gtfs2gps::gps_as_sflinestring(spo_gps) %>% dplyr::select(trip_id,speed, dist, departure_time)
+  # GTFS2gps filter-----
+  library(data.table)
+  fort <- gtfs2gps::read_gtfs(system.file("extdata/fortaleza.zip"
+                                          , package = "gtfs2gps"))  %>%
+    gtfs2gps::filter_single_trip() %>% 
+    gtfs2gps::filter_by_shape_id(c("shape804-I", "shape806-I"))
   
-  spo_gpslines$dist <- units::set_units(spo_gpslines$dist, "km")
+  fort_gps <- gtfs2gps::gtfs2gps(fort, parallel = TRUE)
   
-  ## -----------------------------------------------------------------------------
-  total_fleet <- data.table::data.table(year = c(2005, 2010:2012, 2014:2015, 2017:2019),
-                                        bus = c(1, 61, 50, 1, 45, 18, 62, 27, 31),
+  fort_gpslines <- gtfs2gps::gps_as_sflinestring(fort_gps)
+  
+  fort_gpslines$dist <- units::set_units(fort_gpslines$dist, "km")
+  
+  # fleet -----------
+  total_fleet <- data.table::data.table(year = c(2005,2010,2011,2012
+                                                 ,2014,2015,2017,2018,2019),
+                                        bus = c(1,61,50,1,45,18,62,27,31),
                                         veh_type_euro = "Ubus Std 15 - 18 t",
-                                        euro_stage = c("II", "IV", "IV", rep("V", 6)))
+                                        euro_stage = c("II", "IV", "IV", "V"
+                                                       , "V", "V", "V", "V","V"))
   
-  total_fleet[,fleet_composition := bus / sum(bus)]
+  total_fleet[,fleet_composition := bus/sum(bus)]
   
-  ## -----------------------------------------------------------------------------
-  det_fleet <- data.table::data.table(shape_id = unique(spo$shapes$shape_id),
-                                      bus_age = c("2010", "2011", "2012", "2013"),
-                                      bus_fuel = "Diesel")
   
-  ## -----------------------------------------------------------------------------
-  EF_europe <- ef_europe(pollutant = c("CO", "PM"),
-                         speed = spo_gpslines$speed,
+  # Ef ----
+  set.seed(1234)
+  EF_europe <- ef_europe(pollutant = c("CO", "PM10"),
+                         speed = fort_gpslines$speed,
                          veh_type = total_fleet$veh_type_euro,
                          tech = "SCR",
                          euro = total_fleet$euro_stage,
                          fcorr = rnorm(9, 0.5, 0.1))
   
-  ## -----------------------------------------------------------------------------
-  EF_usa <- ef_usa(pollutant = c("CO", "PM10"),
-                   calendar_year = "2019",
-                   model_year = total_fleet$year,
-                   speed = spo_gpslines$speed,
-                   fuel = "D")
+  EF_usa_emfac <- ef_usa_emfac(pollutant = c("CO", "PM10"),
+                               calendar_year = "2019",
+                               model_year = total_fleet$year,
+                               speed = fort_gpslines$speed,
+                               fuel = "D")
   
-  ## -----------------------------------------------------------------------------
+  EF_usa_moves <- ef_usa_moves(pollutant = c("CO", "PM10"),
+                               calendar_year = "2019",
+                               model_year = total_fleet$year,
+                               speed = fort_gpslines$speed,
+                               fuel = "D")
+  
   EF_brazil <- ef_brazil(pollutant = c("CO", "CO2"),
                          veh_type = "BUS_URBAN_D",
-                         years = total_fleet$year) # fleet_composition
+                         model_year = total_fleet$year) # fleet_composition
   
-  ## -----------------------------------------------------------------------------
+  #emi ----
+  
   # USA
-  emi_usa <- gtfs2emis::emis(fleet_composition = total_fleet$fleet_composition,
-                             dist = spo_gpslines$dist,
-                             ef = EF_usa, 
-                             prefix = "USA")
+  emi_usa_emfac <- emis(fleet_composition = total_fleet$fleet_composition,
+                        dist = fort_gpslines$dist,
+                        ef = EF_usa_emfac, 
+                        prefix = "Emfac")
+  emi_usa_moves <- emis(fleet_composition = total_fleet$fleet_composition,
+                        dist = fort_gpslines$dist,
+                        ef = EF_usa_moves, 
+                        prefix = "Moves")
   
   # EUROPE
-  emi_europe <- gtfs2emis::emis(fleet_composition = total_fleet$fleet_composition,
-                                dist = spo_gpslines$dist,
-                                ef = EF_europe,
-                                prefix = "EU")
+  emi_europe <- emis(fleet_composition = total_fleet$fleet_composition,
+                     dist = fort_gpslines$dist,
+                     ef = EF_europe,
+                     prefix = "EU")
   
   # BRAZIL (not speed dependent emission factor)
-  emi_brazil <- gtfs2emis::emis(fleet_composition = total_fleet$fleet_composition,
-                                dist = spo_gpslines$dist,
-                                ef = EF_brazil,
-                                prefix = "BR")
+  emi_brazil <- emis(fleet_composition = total_fleet$fleet_composition,
+                     dist = fort_gpslines$dist,
+                     ef = EF_brazil,
+                     prefix = "BR")
   
-  ## -----------------------------------------------------------------------------
-  spo_emis <- cbind(spo_gpslines, emi_usa)
-  spo_emis <- cbind(spo_emis, emi_europe)
-  spo_emis <- cbind(spo_emis, emi_brazil)
-
-  grid_gps <- vein::make_grid(spobj = spo_emis, width =  0.25 / 102.47) # 500 meters
-  spo_sf <- sf::st_as_sf(spo_emis)
+  # CBIND 
+  for_emis <- cbind(fort_gpslines, emi_usa_emfac$emi)
+  for_emis <- cbind(for_emis, emi_usa_moves$emi)
+  for_emis <- cbind(for_emis, emi_europe$emi)
+  for_emis <- cbind(for_emis, emi_brazil$emi)
   
-  pol_gps <- emis_grid(data = spo_sf,
-                                  emi = c("EU_CO_total", "BR_CO_total"),
-                                  grid = grid_gps,
-                                  time_class = 'all periods')
-
-  expect_equal(length(pol_gps), 4)
   
-  pol_gps_hour <- emis_grid(data = spo_sf,
-                                       emi = c("EU_CO_total", "BR_CO_total"),
-                                       grid = grid_gps,
-                                       time_class = 'hour',
-                                       time_column = 'departure_time')
+  # Grid
+  grid_gps <- vein::make_grid(spobj = for_emis, width =  0.25 / 102.47) # 500 meters
+  for_sf <- sf::st_as_sf(for_emis)
   
-  pol_gps_hour <- emis_grid(data = spo_sf,
-                            emi = c("EU_CO_total", "BR_CO_total"),
+  pol_gps <- emis_grid(data = for_sf,
+                       emi = c("Emfac_CO_total","Moves_CO_total","EU_CO_total", "BR_CO_total"),
+                       grid = grid_gps,
+                       time_class = 'all periods')
+  
+  pol_gps_hour <- emis_grid(data = for_sf,
+                            emi = c("Emfac_CO_total","Moves_CO_total","EU_CO_total", "BR_CO_total"),
                             grid = grid_gps,
-                            time_class = 'hour-minute',
-                            time_column = 'departure_time')
+                            time_class = 'hour',
+                            time_column = 'timestamp')
+  
+  pol_gps_hour_minute <- emis_grid(data = for_sf,
+                                   emi = c("Emfac_CO_total","Moves_CO_total","EU_CO_total","BR_CO_total"),
+                                   grid = grid_gps,
+                                   time_class = 'hour-minute',
+                                   time_column = 'timestamp')
+  # Expect equal -----
+  expect_equal(nrow(pol_gps), 57)
+  expect_equal(nrow(pol_gps_hour), 60)
+  expect_equal(nrow(pol_gps_hour_minute), 94)
+  expect_equal(ncol(pol_gps), 6)
+  expect_equal(ncol(pol_gps_hour), 7)
+  expect_equal(ncol(pol_gps_hour_minute), 7)
+  expect_equal(as.numeric(sum(pol_gps$Moves_CO_total)), 26.31065,0.01)
+  expect_equal(as.numeric(sum(pol_gps_hour$Moves_CO_total)), 26.31065,0.01)
+  expect_equal(as.numeric(sum(pol_gps_hour_minute$Moves_CO_total)), 26.31065,0.01)
+  
   
 })
