@@ -1,17 +1,17 @@
-# gtfs2emis: Estimating public transport emissions from GTFS data <img src="man/figures/logo.png" alt="logo" align="right" width="180"/>
+# Algorithms
 
 [![CRAN/METACRAN
-Version](https://www.r-pkg.org/badges/version/gtfs2emis)](https://CRAN.R-project.org/package=gtfs2emis)
+Version](https://www.r-pkg.org/badges/version/Algorithms)](https://CRAN.R-project.org/package=Algorithms)
 [![CRAN/METACRAN Total
-downloads](https://cranlogs.r-pkg.org/badges/grand-total/gtfs2emis?color=blue)](https://CRAN.R-project.org/package=gtfs2emis)
-[![R-CMD-check](https://github.com/ipeaGIT/gtfs2emis/workflows/R-CMD-check/badge.svg)](https://github.com/ipeaGIT/gtfs2emis/actions)
+downloads](https://cranlogs.r-pkg.org/badges/grand-total/Algorithms?color=blue)](https://CRAN.R-project.org/package=Algorithms)
+[![R-CMD-check](https://github.com/ipeaGIT/Algorithms/workflows/R-CMD-check/badge.svg)](https://github.com/ipeaGIT/Algorithms/actions)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 [![Codecov test
-coverage](https://codecov.io/gh/ipeaGIT/gtfs2emis/branch/master/graph/badge.svg)](https://app.codecov.io/gh/ipeaGIT/gtfs2emis?branch=master)
+coverage](https://codecov.io/gh/ipeaGIT/Algorithms/branch/master/graph/badge.svg)](https://app.codecov.io/gh/ipeaGIT/Algorithms?branch=master)
 [![DOI](https://img.shields.io/badge/DOI-10.1016/j.trd.2023.103757-blue)](https://doi.org/10.1016/j.trd.2023.103757)
 
-**gtfs2emis** is an R package to estimate the emission levels of public
+**Algorithms** is an R package to estimate the emission levels of public
 transport vehicles based on General Transit Feed Specification (GTFS)
 data. The package requires two main inputs: i) public transport data in
 GTFS standard format; and ii) some basic information on fleet
@@ -22,28 +22,28 @@ calculated for specific transport routes, trips, time of the day, or for
 the transport system as a whole. The output with emission estimates can
 be extracted in different formats, supporting analysis of how emission
 levels vary across space, time, and by fleet characteristics. A full
-description of the methods used in the gtfs2emis model is presented in
+description of the methods used in the Algorithms model is presented in
 [Vieira, Pereira and Andrade
 (2022)](https://doi.org/10.31219/osf.io/8m2cy).
 
 ## Installation
 
-You can install `gtfs2emis`:
+You can install `Algorithms`:
 
 ``` r
 # From CRAN
-install.packages("gtfs2emis")
-library(gtfs2emis)
+install.packages("Algorithms")
+library(Algorithms)
 
 # or use the development version with latest features
-utils::remove.packages('gtfs2emis')
-devtools::install_github("ipeaGIT/gtfs2emis")
-library(gtfs2emis)
+utils::remove.packages('Algorithms')
+devtools::install_github("ipeaGIT/Algorithms")
+library(Algorithms)
 ```
 
 ## Usage and Data requirements
 
-The `gtfs2emis` package has two core functions.
+The `Algorithms` package has two core functions.
 
 1.  `transport_model()` converts GTFS data into a GPS-like table with
     the space-time positions and speeds of public transport vehicles.
@@ -58,7 +58,7 @@ The `gtfs2emis` package has two core functions.
 -   4)  a `string` indicating which pollutants should be estimated.
 
 To help users analyze the output from `emission_model()`, the
-`gtfs2emis` package has few functions:
+`Algorithms` package has few functions:
 
 3.  `emis_to_dt()` to convert the output of `emission_model()` from
     `list` to `data.table`.
@@ -72,7 +72,7 @@ To help users analyze the output from `emission_model()`, the
 To illustrate functionality, the package includes small sample data sets
 of the public transport and fleet of Curitiba (Brazil), Detroit (USA),
 and Dublin (Ireland). Estimating the emissions of a given public
-transport system using `gtfs2emis` can be done in three simple steps, as
+transport system using `Algorithms` can be done in three simple steps, as
 follows.
 
 ### 1. Run transport model
@@ -84,7 +84,7 @@ high spatial and temporal resolutions.
 
 ``` r
 # read GTFS.zip
-gtfs_file <- system.file("extdata/irl_dub_gtfs.zip", package = "gtfs2emis")
+gtfs_file <- system.file("extdata/irl_dub_gtfs.zip", package = "Algorithms")
 gtfs <- gtfstools::read_gtfs(gtfs_file)
 
 # generate transport model
@@ -98,7 +98,7 @@ of the public transport fleet. Note that different emission factor
 models may require information on different fleet characteristics, such
 as vehicle age, type, Euro standard, technology, and fuel. This can be
 either: - A simple table with the overall composition of the fleet. In
-this case, the `gtfs2emis` will assume that fleet is homogeneously
+this case, the `Algorithms` will assume that fleet is homogeneously
 distributed across all routes; OR - A detailed table that (1) brings
 info on the characteristics of each vehicle and, (2) tells the
 probability with which each vehicle type is allocated to each transport
@@ -108,7 +108,7 @@ Here is what a simple fleet table to be used with the EMEP-EEA emission
 factor model looks like:
 
 ``` r
-fleet_file <- system.file("extdata/irl_dub_fleet.txt", package = "gtfs2emis")
+fleet_file <- system.file("extdata/irl_dub_fleet.txt", package = "Algorithms")
 
 fleet_df <- read.csv(fleet_file)
 fleet_df
@@ -147,7 +147,7 @@ names(emi_list)
 
 ## Emission factor models and pollutants available
 
-Currently, the `gtfs2emis` package provides a computational method to
+Currently, the `Algorithms` package provides a computational method to
 estimate running exhaust emissions factors based on the following
 emission factor models:
 
@@ -185,7 +185,7 @@ emission factor models:
 
 ### Emissions from road vehicle tire, brake, and surface wear
 
-`gtfs2emis` also provides emissions estimates from tire, brake and
+`Algorithms` also provides emissions estimates from tire, brake and
 surface wear using the [EMEP/EEA
 model](https://www.eea.europa.eu/themes/air/air-pollution-sources-1/emep-eea-air-pollutant-emission-inventory-guidebook/emep).
 The function estimates emissions of particulate matter (PM),
@@ -200,18 +200,18 @@ Check out the guides for learning everything there is to know about all
 the different features:
 
 -   [Getting
-    started](https://ipeagit.github.io/gtfs2emis/articles/gtfs2emis_intro_vignette.html)
+    started](https://ipeagit.github.io/Algorithms/articles/Algorithms_intro_vignette.html)
 -   [Defining Fleet
-    data](https://ipeagit.github.io/gtfs2emis/articles/gtfs2emis_fleet_data.html)
+    data](https://ipeagit.github.io/Algorithms/articles/Algorithms_fleet_data.html)
 -   [Exploring Emission
-    Factors](https://ipeagit.github.io/gtfs2emis/articles/gtfs2emis_emission_factor.html)
+    Factors](https://ipeagit.github.io/Algorithms/articles/Algorithms_emission_factor.html)
 -   [Exploring Non Exhaust Emission
-    Factors](https://ipeagit.github.io/gtfs2emis/articles/gtfs2emis_non_exhaust_ef.html)
+    Factors](https://ipeagit.github.io/Algorithms/articles/Algorithms_non_exhaust_ef.html)
 
 ### **Related packages**
 
 There are several others transport emissions models available for
-different purposes (see below). As of today, `gtfs2emis` is the only
+different purposes (see below). As of today, `Algorithms` is the only
 method with the capability to estimate emissions of public transport
 systems using GTFS data.
 
@@ -236,8 +236,8 @@ systems using GTFS data.
 ## Citation
 
 ``` r
-citation("gtfs2emis")
-#> To cite gtfs2emis in publications use:
+citation("Algorithms")
+#> To cite Algorithms in publications use:
 #> 
 #>   Vieira, J. P. B., Pereira, R. H. M., & Andrade, P. R. (2023). Estimating 
 #>      Public Transport Emissions from General Transit Feed Specification Data. 
@@ -258,12 +258,12 @@ citation("gtfs2emis")
 #>     doi = {10.1016/j.trd.2023.103757},
 #>     urldate = {2023-05-06},
 #>     langid = {english},
-#>     keywords = {Emission factors,Emission models,GTFS,Gtfs2emis,Public transport emissions,Urban bus}
+#>     keywords = {Emission factors,Emission models,GTFS,Algorithms,Public transport emissions,Urban bus}
 #>   }
 ```
 
 ### Credits <img src="man/figures/ipea_logo.png" alt="ipea" align="right" width="300"/>
 
-The **gtfs2emis** package is developed by a team at the Institute for
+The **Algorithms** package is developed by a team at the Institute for
 Applied Economic Research (IPEA) in collaboration from the National
 Institute for Space Research (INPE), both from Brazil.
