@@ -66,7 +66,7 @@ library(sf)
 
 The `gtfs2mis` package two core functions:
 
-1. `transport_model()`. This functions converts GTFS data into a GPS-like `data.table` with the space-time positions and speeds of public transport vehicles.
+1. `transport_model()`. This function converts GTFS data into a GPS-like `data.table` with the space-time positions and speeds of public transport vehicles.
 2. `emission_model()`. This function estimates hot-exhaust emissions based on four inputs:     
     a) the result from the `transport_model()`;
     b) a `string` indicating which emission factor model should be considered;
@@ -84,10 +84,10 @@ The help users analyze the output from `emission_model()`, the `gtfs2emis`packag
 
 # 5. Demonstration on sample data
 
-In this introductory vignette, we show a very simple case study using default parameters of the `gtfs2emis` package and where we assume that fleet characteristics are homogeneously distributed across the public transport routes. [For advance users, we have written another vignette](add_link) that demonstrates how `gtfs2emis` allows one to allocate specific vehicles into predefined routes, fix speeds and boarding times in the transport model, and adjust emissions factors. We have also written a separate vignette to help users build the `data.frame` with information on [fleet characteristics](add_link).
+In this introductory vignette, we show a very simple case study using default parameters of the `gtfs2emis` package and where we assume that fleet characteristics are homogeneously distributed across the public transport routes. [For advanced users, we have written another vignette](add_link) that demonstrates how `gtfs2emis` allows one to allocate specific vehicles into predefined routes, fix speeds and boarding times in the transport model, and adjust emissions factors. We have also written a separate vignette to help users build the `data.frame` with information on [fleet characteristics](add_link).
 
 
-To demonstrate how the `gtfs2emis` package works, we will be using a small sample data for the city of Dublin, Ireland. In this example, we'll be estimating CO2 emissions of bus services on business days.
+To demonstrate how the `gtfs2emis` package works, we will be using a small sample data for the city of Dublin, Ireland. In this example, we'll be estimating `CO2` and `PM10` emissions of bus services on business days.
 
 
 ## 5.1 Transport model
@@ -171,7 +171,7 @@ In the final step, we use the `emission_model{gtfs2emis}` function to estimate h
 ```{r, message = FALSE}
 emi_list <- emission_model(tp_model = tp_model
                           , ef_model = "ef_europe_emep"
-                          , fleet_data = fleet_data_ef_europe
+                          , fleet_data = fleet_df
                           , pollutant = c("CO2","PM10")
                           )
 
