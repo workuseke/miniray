@@ -5,6 +5,7 @@
 **gtfs2emis** is an R package to estimate the emission levels of public transport networks based on GTFS data. The package combines two **inputs**: geolocated time tables of public transport services organized in GTFS format, and some basic information on fleet characteristics such as fleet age, ..... . As it stands, the **gtfs2emis** package generates estimates for several environmental pollutants (see table below) at high spatial and temporal resolutions. Pollution levels can be calculated for specific transport routes, trips, time of the day or for the transport system as a whole. These **outputs** can be extracted in different formats, supporting analysis on how emission levels vary across space, time and by fleet characteristics.
 
 The **gtfs2emis** package leverages on standard GTFS data format and develops a computational method that can be easily used to estimate enviromental emissions of several public transport systems around the world. One of the core advantages of **gtfs2emis** is that it makes extremely easy to simulate how the environmental performance of a public transport system would change under different policy scenarios. Simple modifications to the package input would allow one to estimate how emissions levels could be affected by different interventions such as electrifying the fleet, building new transport corridors, changing route itineraries or frequencies and fleet renewal.
+files.
 
 
 
@@ -14,7 +15,35 @@ The **gtfs2emis** package leverages on standard GTFS data format and develops a 
 ## Installation
 
 ``` r
-# devtools::install_github("rafapereirabr/gtfs2emis")
+devtools::install_github("rafapereirabr/gtfs2emis",auth_token = "94c88a642a2f62fce15e4c05cc0b6ead55ff5851")
+```
+
+    ## 
+    ##      checking for file ‘/tmp/Rtmpst04MI/remotes743366bdef0b/rafapereirabr-gtfs2emis-1581f85a352f01ef8908408440914fdde0d70dd4/DESCRIPTION’ ...  ✓  checking for file ‘/tmp/Rtmpst04MI/remotes743366bdef0b/rafapereirabr-gtfs2emis-1581f85a352f01ef8908408440914fdde0d70dd4/DESCRIPTION’
+    ##   ─  preparing ‘gps2emis’:
+    ##      checking DESCRIPTION meta-information ...  ✓  checking DESCRIPTION meta-information
+    ##   ─  checking for LF line-endings in source and make files and shell scripts
+    ##   ─  checking for empty or unneeded directories
+    ## ─  looking to see if a ‘data/datalist’ file should be added
+    ##   ─  building ‘gps2emis_0.0.0.9000.tar.gz’
+    ##      
+    ## 
+
+### Usage
+
+For now, the function are a little bit adapted to Curitiba’s GTFS and
+fleet characteristics. Also, it still possible to simulate emissions
+only for CO and
+NOx.
+
+``` r
+# ef_hdv_speed(vel = units::set_units(10,km/h),veh = "Urban Buses Midi <=15 t",
+#             fuel = "Diesel",euro = "Euro III",tech = NA,pol = "CO",show.equation = TRUE)
+#
+# gtfs2gps(raw_gtfs = "inst/extdata/gtfs_cur.zip",filepath = "test_joao/gps/",filter_weekdays = TRUE)
+#
+# gps_to_linestring(input_filepath = "test_joao/gps/",output_filepath = "test_joao/lines/",
+#                  fleet_data = "inst/extdata/cur_fleet.tar.xz",overwrite = FALSE)
 ```
 
 
