@@ -1,4 +1,4 @@
-# sparksbt
+# mater
 
 [![CRAN/METACRAN
 Version](https://www.r-pkg.org/badges/version/Algorithms)](https://CRAN.R-project.org/package=Algorithms)
