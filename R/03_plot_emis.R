@@ -32,9 +32,9 @@ source("R/09_map_themes.R")
 # --
 # data import
 # --
-# gtfs <- "gtfs_spo_sptrans_2019-10/"
+ gtfs <- "gtfs_spo_sptrans_2019-10/"
 # gtfs <- "gtfs_for_etufor_2019-10/"
-gtfs <- "gtfs_cur_urbs_2019-10/"
+#gtfs <- "gtfs_cur_urbs_2019-10/"
 # gtfs <- "gtfs_cur_urbs_2019-10_newfleet/"
 filepath <- paste0("data/emi_speed_grid/",gtfs)
 ids <- list.files(path=filepath,pattern = ".shp");ids_saida <- str_remove(ids,".shp")
@@ -42,30 +42,47 @@ ids <- list.files(path=filepath,pattern = ".shp");ids_saida <- str_remove(ids,".
 #map_tiles <- readr::read_rds("data-raw/map_tiles_ceramic/map_tile_crop_ceramic_for.rds")
 map_tiles <- readr::read_rds("data-raw/map_tiles_ceramic/map_tile_crop_ceramic_cur.rds")
 #output_map <- "maps/etufor/"
-output_map <- "maps/urbs/"
+#output_map <- "maps/urbs/"
+#output_map <- "maps/urbs_newfleet/"
 #output_map <- "maps/sptrans/"
 breaksj <- 7
 # cidade <- "São Paulo"
 # cidade <- "Fortaleza"
-cidade <- "Curitiba"
+# cidade <- "Curitiba"
+#cidade <- "Curitiba (Frota 2017)"
 dd <- sf::read_sf(paste0("data/emi_speed_grid/",gtfs,"all.shp")) %>% as.data.table()
-
+dt <- sf::read_sf(paste0("data/emi_speed_line/",gtfs,"all.shp")) %>% as.data.table()
 #street <- sf::read_sf(paste0("data/emi_speed_line/",gtfs,"streets.shp"))
+
+dd$emi_co <- dd$emi_co/10^6
+dd$emi_nox <- dd$emi_nox/10^6
+dd$emi_pm <- dd$emi_pm/10^3
+dd$emi_nmhc <- dd$emi_nmhc/10^6
+dd$emi_co2 <- dd$emi_co2/10^9
+dd$emi_ch4 <- dd$emi_ch4/10^3
+soma <- dd[,c("emi_co","emi_nox","emi_pm","em_nmhc","emi_co2","emi_ch4")] %>% 
+  as.data.table() %>% colSums() %>% t() %>% 
+  as.data.table() %>% round(2) %>% View()
+break()
 # --
 # tipo de poluente
 # --
-dd <- dd[order(emi_pm)] 
-dd$emi <- dd$emi_pm 
-dd <- jenks_natural(dd,"emi",breaksj,round_test = FALSE) %>% sf::st_as_sf()
-dd <- sf::st_transform(dd,3857)
-pol <- "pm"
-dd$emi_jenks <- factor(dd$emi_jenks, levels = unique(dd$emi_jenks))
-
+dd <- dd[order(emi_co2)] 
+dd$emi <- dd$emi_co2 / 10^6
+pol <- "co2"
 exp_pol <- c(expression(CO~(kg/dia)),
              expression(CO[2]~(t/dia)),
              expression(CH[4]~(g/dia)),
              expression(NMHC~(kg/dia)),
-             expression(NO[x]~(kg/dia)))[3]
+             expression(MP~(g/dia)),
+             expression(NO[x]~(kg/dia)))[2]
+
+dd <- jenks_natural(dd,"emi",breaksj,round_test = TRUE) %>% sf::st_as_sf()
+dd <- sf::st_transform(dd,3857)
+
+dd$emi_jenks <- factor(dd$emi_jenks, levels = unique(dd$emi_jenks))
+
+
 # --
 # plot
 # inpired on acesso_oportu/IPEA git
